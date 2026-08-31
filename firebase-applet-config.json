@@ -1,10 +1,10 @@
 {
-  "projectId": "ai-interviewer-bbd0f",
-  "appId": "1:188381562713:web:813c9bf52b8b206226ae48",
-  "apiKey": "AIzaSyDOLP7yJlmN1rl98c7kHPtDetlCDlUQkZo",
+  "projectId": "",
+  "appId": "",
+  "apiKey": "",
   "authDomain": "ai-interviewer-bbd0f.firebaseapp.com",
   "firestoreDatabaseId": "(default)",
   "storageBucket": "ai-interviewer-bbd0f.firebasestorage.app",
-  "messagingSenderId": "188381562713",
+  "messagingSenderId": "",
   "measurementId": "G-1XVQ633P13"
 }
