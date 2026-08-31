@@ -1,0 +1,69 @@
+
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public and private user information",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "credits": { "type": "number" },
+        "creditsUsed": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "createdAt"]
+    },
+    "Interview": {
+      "title": "Interview Session",
+      "description": "Record of a completed interview session",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string" },
+        "industry": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "persona": { "type": "string" },
+        "voiceTone": { "type": "string" },
+        "date": { "type": "string" },
+        "score": { "type": "number" },
+        "coverageScore": { "type": "number" },
+        "skippedCount": { "type": "number" },
+        "answeredCount": { "type": "number" },
+        "averageRelevance": { "type": "number" },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "clarity": { "type": "number" },
+            "fillerWords": { "type": "number" },
+            "energy": { "type": "number" },
+            "faceConfidence": { "type": "number" },
+            "attention": { "type": "number" },
+            "dominantEmotion": { "type": "string" },
+            "emotionBreakdown": { "type": "object" }
+          },
+          "required": ["clarity", "fillerWords", "energy", "faceConfidence", "attention", "dominantEmotion", "emotionBreakdown"]
+        },
+        "faceTimeline": { "type": "array" },
+        "evaluations": { "type": "array" },
+        "duration": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "role", "industry", "difficulty", "persona", "voiceTone", 
+        "date", "score", "coverageScore", "skippedCount", "answeredCount", 
+        "averageRelevance", "metrics", "faceTimeline", "evaluations", "duration", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile collection"
+    },
+    "/interviews/{interviewId}": {
+      "schema": "Interview",
+      "description": "Interview sessions collection"
+    }
+  }
+}

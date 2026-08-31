@@ -1,0 +1,14 @@
+{
+  "name": "AURA — AI-based Unified Rehearsal Assistant",
+  "description": "Premium AI-powered interview preparation platform with real-time feedback, transcription, and performance analytics.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "AI Interview Simulation",
+    "Real-time Transcription",
+    "Performance Analytics",
+    "Tailored Feedback"
+  ]
+}

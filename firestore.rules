@@ -1,0 +1,120 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Users ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if isSignedIn() 
+        && request.auth.uid == userId
+        && isValidUser(incoming())
+        && incoming().email == existing().email  // Immutable
+        && incoming().createdAt == existing().createdAt; // Immutable
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['fullName', 'email', 'createdAt'])
+        && data.fullName is string && data.fullName.size() <= 100
+        && data.email is string && data.email.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // --- Interviews ---
+    match /interviews/{interviewId} {
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn()
+        && isValidId(interviewId)
+        && incoming().userId == request.auth.uid
+        && isValidInterview(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+
+      // Interviews are immutable after creation typically
+      allow update: if false;
+      allow delete: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+
+    function isValidInterview(data) {
+      return data.keys().hasAll([
+          'userId', 'role', 'industry', 'keySkills', 'difficulty', 'persona', 'voiceTone', 
+          'date', 'score', 'coverageScore', 'skippedCount', 'answeredCount', 
+          'averageRelevance', 'metrics', 'faceTimeline', 'evaluations', 'duration', 'createdAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.role is string && data.role.size() <= 100
+        && data.industry is string && data.industry.size() <= 100
+        && data.keySkills is string && data.keySkills.size() <= 1000
+        && data.difficulty is string && data.difficulty.size() <= 50
+        && data.persona is string && data.persona.size() <= 100
+        && data.voiceTone is string && data.voiceTone.size() <= 100
+        && data.date is string && data.date.size() <= 50
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.coverageScore is number && data.coverageScore >= 0 && data.coverageScore <= 100
+        && data.skippedCount is number && data.skippedCount >= 0
+        && data.answeredCount is number && data.answeredCount >= 0
+        && data.averageRelevance is number && data.averageRelevance >= 0 && data.averageRelevance <= 100
+        && data.duration is number && data.duration >= 0
+        && data.createdAt is timestamp
+        && data.faceTimeline is list
+        && data.evaluations is list
+        && isValidMetrics(data.metrics);
+    }
+
+    function isValidMetrics(metrics) {
+      return metrics is map
+        && metrics.keys().hasAll([
+          'clarity', 'fillerWords', 'energy', 'faceConfidence', 'attention', 'dominantEmotion', 'emotionBreakdown',
+          'wpm', 'slouchingPercent', 'fidgetScore', 'textualScore', 'audioScore', 'videoScore'
+        ])
+        && metrics.clarity is number
+        && metrics.fillerWords is number
+        && metrics.energy is number
+        && metrics.faceConfidence is number
+        && metrics.attention is number
+        && metrics.dominantEmotion is string && metrics.dominantEmotion.size() <= 100
+        && metrics.emotionBreakdown is map
+        && metrics.wpm is number
+        && metrics.slouchingPercent is number
+        && metrics.fidgetScore is number
+        && metrics.textualScore is number
+        && metrics.audioScore is number
+        && metrics.videoScore is number;
+    }
+  }
+}
